@@ -1,6 +1,6 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
+/*!
+ * Copyright © Todos los derechos reservados Cyluk
+ * Repository: https://github.com/Cyluk-dev/Galaxia
  */
 
 import Galaxy from './Galaxy';

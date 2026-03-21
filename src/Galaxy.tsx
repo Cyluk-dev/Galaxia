@@ -1,3 +1,8 @@
+/*!
+ * Copyright © Todos los derechos reservados Cyluk
+ * Repository: https://github.com/Cyluk-dev/Galaxia
+ */
+
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -191,8 +196,8 @@ const Galaxy: React.FC = () => {
         galaxyGroup.remove(points);
       }
 
-      // We add 1000 extra stars for our special cluster
-      const specialClusterCount = 1000;
+      // We add 5 stars for our special target
+      const specialClusterCount = 5;
       const totalCount = parameters.count + specialClusterCount;
 
       geometry = new THREE.BufferGeometry();
@@ -423,12 +428,12 @@ const Galaxy: React.FC = () => {
         scales[i] = Math.random();
       }
 
-      // 6. Special Target Cluster (1000 stars)
+      // 6. Special Target Star (5 stars for bright transition)
       for (; i < totalCount; i++) {
         const i3 = i * 3;
         
-        // Very tight spread around the target position (90% smaller)
-        const spread = Math.random() * 0.005;
+        // Very tight cluster to create a solid white point
+        const spread = Math.random() * 0.002;
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(Math.random() * 2 - 1);
         
@@ -436,20 +441,13 @@ const Galaxy: React.FC = () => {
         positions[i3 + 1] = targetStarLocalPos.y + Math.sin(phi) * Math.sin(theta) * spread;
         positions[i3 + 2] = targetStarLocalPos.z + Math.cos(phi) * spread;
 
-        // Bright white/blue color for the special cluster
-        colors[i3] = 1.0;
-        colors[i3 + 1] = 1.0;
-        colors[i3 + 2] = 1.0;
+        // Extremely bright to ensure transition to white
+        colors[i3] = 1.8; 
+        colors[i3 + 1] = 1.8;
+        colors[i3 + 2] = 1.8;
         
-        // Make the central star of this cluster larger
-        if (i === parameters.count) {
-          positions[i3] = targetStarLocalPos.x;
-          positions[i3 + 1] = targetStarLocalPos.y;
-          positions[i3 + 2] = targetStarLocalPos.z;
-          scales[i] = 2.0; // Scaled down central star
-        } else {
-          scales[i] = Math.random() * 0.4 + 0.1; // Scaled down cluster stars
-        }
+        // Medium size (5.0) to fill the screen on zoom
+        scales[i] = 5.0; 
       }
 
       geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -815,56 +813,63 @@ const Galaxy: React.FC = () => {
         style={{ opacity: 0 }}
       />
       
-      {/* Controles de Texto */}
-      <div 
-        className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md flex flex-col items-center z-30 transition-transform duration-500 ease-in-out ${isControlsOpen ? 'translate-y-0' : 'translate-y-[calc(100%-40px)]'}`}
-      >
-        {/* Botón Toggle */}
+      {/* Controles de Texto Flotantes (Diseño Premium lateral plegable) */}
+      <div className={`absolute right-0 top-1/2 -translate-y-1/2 flex items-center z-40 transition-transform duration-500 ease-in-out ${isControlsOpen ? 'translate-x-0' : 'translate-x-[calc(100%-12px)]'}`}>
+        
+        {/* Flecha Sutil (Trigger) */}
         <button 
           onClick={() => setIsControlsOpen(!isControlsOpen)}
-          className="flex items-center justify-center w-12 h-10 bg-black/60 backdrop-blur-md rounded-t-xl border-t border-x border-white/10 text-white/60 hover:text-white transition-colors"
+          className="w-8 h-12 flex items-center justify-center bg-black/40 backdrop-blur-xl border-l border-y border-white/10 rounded-l-xl text-white/40 hover:text-white transition-all shadow-xl"
         >
           <svg 
             xmlns="http://www.w3.org/2000/svg" 
-            width="20" 
-            height="20" 
+            width="16" 
+            height="16" 
             viewBox="0 0 24 24" 
             fill="none" 
             stroke="currentColor" 
-            strokeWidth="2" 
+            strokeWidth="2.5" 
             strokeLinecap="round" 
             strokeLinejoin="round" 
-            className={`transition-transform duration-500 ${isControlsOpen ? 'rotate-180' : 'rotate-0'}`}
+            className={`transition-transform duration-500 ${isControlsOpen ? 'rotate-0' : 'rotate-180'}`}
           >
-            <polyline points="18 15 12 9 6 15"></polyline>
+            <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </button>
 
-        <div className="w-full flex flex-col items-center gap-6 px-8 py-6 bg-black/60 backdrop-blur-md rounded-t-2xl border-t border-x border-white/10 shadow-2xl">
-          {/* Selector de Tamaño de Texto */}
-          <div className="flex flex-col gap-3 w-full">
-            <div className="flex justify-between items-center">
-              <span className="text-white/60 text-[10px] uppercase tracking-widest font-medium">Tamaño del Texto</span>
-              <span className="text-white text-xs font-mono bg-white/10 px-2 py-0.5 rounded uppercase tracking-wider">{textScaleLabels[textScale]}</span>
-            </div>
-            <div className="relative flex items-center h-8 group">
-              <input 
-                type="range" 
-                min="0" 
-                max="4" 
-                step="1" 
-                value={textScale} 
-                onChange={(e) => setTextScale(parseInt(e.target.value))}
-                className="w-full h-2 bg-white/20 rounded-full appearance-none cursor-pointer accent-white hover:bg-white/30 transition-colors"
-              />
-            </div>
-            <div className="flex justify-between w-full text-[9px] text-white/40 font-mono uppercase tracking-tighter">
-              <span>Dim</span>
-              <span>Peq</span>
-              <span>Med</span>
-              <span>Gra</span>
-              <span>Gig</span>
-            </div>
+        {/* Píldora de Control */}
+        <div className="flex flex-col items-center p-4 rounded-3xl bg-black/40 backdrop-blur-2xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.6)] w-20 gap-5 mr-4 ml-1 transition-all duration-300 hover:bg-black/50">
+          
+          {/* Icono de Texto */}
+          <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/60 shadow-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 7V4h16v3M9 20h6M12 4v16"/>
+            </svg>
+          </div>
+
+          {/* Slider Vertical */}
+          <div className="h-40 flex items-center justify-center py-4 relative w-full">
+            <input 
+              type="range" 
+              min="0" 
+              max="4" 
+              step="1" 
+              value={textScale} 
+              onChange={(e) => setTextScale(parseInt(e.target.value))}
+              className="absolute w-32 h-1.5 -rotate-90 bg-white/10 rounded-full appearance-none cursor-pointer accent-white transition-all hover:bg-white/20"
+              style={{
+                outline: 'none',
+                WebkitAppearance: 'none'
+              }}
+            />
+          </div>
+
+          {/* Etiqueta de valor */}
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-[10px] text-white font-bold bg-white/10 px-2.5 py-1 rounded-lg uppercase tracking-tight min-w-[50px] text-center">
+              {textScaleLabels[textScale].substring(0, 3)}
+            </span>
+            <span className="text-[7px] text-white/30 uppercase tracking-[0.2em] font-black mt-1">Size</span>
           </div>
         </div>
       </div>
